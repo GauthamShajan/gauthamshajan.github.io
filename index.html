@@ -2,7 +2,6 @@
 <html class="">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
         <style>
             .error-boundary {
                 border: 2px dashed rgba(255, 0, 0, 0.3);
@@ -262,8 +261,8 @@
         </script>
 
         <!-- Load React only -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
         <script>
@@ -304,6 +303,13 @@
     return a;
   };
   var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined")
+      return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
   var __objRest = (source, exclude) => {
     var target = {};
     for (var prop in source)
@@ -316,7 +322,7 @@
       }
     return target;
   };
-  var __commonJS = (cb, mod) => function __require() {
+  var __commonJS = (cb, mod) => function __require2() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var __export = (target, all) => {
@@ -340,6 +346,26 @@
     mod
   ));
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+  var __async = (__this, __arguments, generator) => {
+    return new Promise((resolve, reject) => {
+      var fulfilled = (value) => {
+        try {
+          step(generator.next(value));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var rejected = (value) => {
+        try {
+          step(generator.throw(value));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+      step((generator = generator.apply(__this, __arguments)).next());
+    });
+  };
 
   // react-globals:react
   var require_react = __commonJS({
@@ -625,58 +651,65 @@
   var FixedSplineBackground = (0, import_react3.memo)(() => {
     const containerRef = (0, import_react3.useRef)(null);
     const [loaded, setLoaded] = (0, import_react3.useState)(false);
+    const splineAppRef = (0, import_react3.useRef)(null);
     (0, import_react3.useEffect)(() => {
       let isMounted = true;
-      const script = document.createElement("script");
-      script.src = "https://unpkg.com/@splinetool/viewer@1.9.18/build/spline-viewer.js";
-      script.type = "module";
-      script.async = true;
-      script.onload = () => {
-        if (!isMounted)
-          return;
-        setLoaded(true);
-      };
-      script.onerror = () => {
-        console.warn("Spline runtime failed to load; using ambient fallback glow.");
-        if (isMounted)
-          setLoaded(true);
-      };
-      document.head.appendChild(script);
-      const timer = setTimeout(() => {
-        if (isMounted)
-          setLoaded(true);
-      }, 1200);
+      function loadSpline() {
+        return __async(this, null, function* () {
+          try {
+            const { Application } = yield import("https://unpkg.com/@splinetool/runtime@1.9.18/build/runtime.js");
+            if (!containerRef.current || !isMounted)
+              return;
+            const canvas = document.createElement("canvas");
+            canvas.style.width = "100%";
+            canvas.style.height = "100%";
+            canvas.style.display = "block";
+            canvas.style.outline = "none";
+            containerRef.current.innerHTML = "";
+            containerRef.current.appendChild(canvas);
+            const splineApp = new Application(canvas);
+            splineAppRef.current = splineApp;
+            yield splineApp.load(SPLINE_SCENE_URL);
+            if (isMounted) {
+              setTimeout(() => {
+                if (isMounted)
+                  setLoaded(true);
+              }, 100);
+            }
+          } catch (err) {
+            console.error("Failed to load Spline scene background:", err);
+            if (isMounted)
+              setLoaded(true);
+          }
+        });
+      }
+      loadSpline();
       return () => {
         isMounted = false;
-        clearTimeout(timer);
-        if (document.head.contains(script)) {
-          document.head.removeChild(script);
+        if (splineAppRef.current && typeof splineAppRef.current.dispose === "function") {
+          try {
+            splineAppRef.current.dispose();
+          } catch (e) {
+          }
         }
       };
     }, []);
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "fixed inset-0 z-0 overflow-hidden flex items-center justify-center pointer-events-none md:pointer-events-auto" }, /* @__PURE__ */ import_react3.default.createElement(
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "fixed inset-0 z-0 overflow-hidden flex items-center justify-center pointer-events-none md:pointer-events-auto will-change-transform transform-gpu" }, /* @__PURE__ */ import_react3.default.createElement(
       "div",
       {
-        className: `absolute w-[300px] sm:w-[700px] h-[300px] sm:h-[700px] bg-cyan-500/20 rounded-full blur-[100px] sm:blur-[140px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-out ${loaded ? "scale-100 opacity-100" : "scale-50 opacity-0"}`
+        className: `absolute w-[300px] sm:w-[700px] h-[300px] sm:h-[700px] bg-cyan-500/15 rounded-full blur-[90px] sm:blur-[140px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-1000 ease-out ${loaded ? "scale-100 opacity-100" : "scale-50 opacity-0"}`
       }
     ), /* @__PURE__ */ import_react3.default.createElement(
       "div",
       {
-        className: `absolute w-[250px] sm:w-[600px] h-[250px] sm:h-[600px] bg-indigo-500/20 rounded-full blur-[110px] sm:blur-[150px] top-1/3 left-1/2 -translate-x-1/2 transition-all duration-1000 delay-200 ease-out ${loaded ? "scale-100 opacity-100" : "scale-50 opacity-0"}`
+        className: `absolute w-[250px] sm:w-[600px] h-[250px] sm:h-[600px] bg-indigo-500/15 rounded-full blur-[100px] sm:blur-[150px] top-1/3 left-1/2 -translate-x-1/2 pointer-events-none transition-all duration-1000 delay-200 ease-out ${loaded ? "scale-100 opacity-100" : "scale-50 opacity-0"}`
       }
     ), /* @__PURE__ */ import_react3.default.createElement(
       "div",
       {
         ref: containerRef,
-        className: `w-full h-full transition-all duration-1000 ease-out ${loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"}`
-      },
-      /* @__PURE__ */ import_react3.default.createElement(
-        "spline-viewer",
-        {
-          url: SPLINE_SCENE_URL,
-          style: { width: "100%", height: "100%", display: "block" }
-        }
-      )
+        className: `w-full h-full md:cursor-grab md:active:cursor-grabbing transition-all duration-1000 ease-out transform ${loaded ? "opacity-100 scale-100 blur-0" : "opacity-0 scale-95 blur-lg pointer-events-none"}`
+      }
     ));
   });
   function App() {
@@ -688,16 +721,7 @@
     const [formSubmitted, setFormSubmitted] = (0, import_react3.useState)(false);
     const [formData, setFormData] = (0, import_react3.useState)({ name: "", email: "", projectType: "fullstack", message: "" });
     const handleCopyColor = (hex) => {
-      try {
-        navigator.clipboard.writeText(hex);
-      } catch (e) {
-        const el = document.createElement("textarea");
-        el.value = hex;
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand("copy");
-        document.body.removeChild(el);
-      }
+      navigator.clipboard.writeText(hex);
       setCopiedColor(hex);
       setTimeout(() => setCopiedColor(null), 2e3);
     };
@@ -826,7 +850,7 @@
         setFormData({ name: "", email: "", projectType: "fullstack", message: "" });
       }, 4e3);
     };
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "relative min-h-screen bg-[#07090e] text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-black overflow-x-hidden" }, /* @__PURE__ */ import_react3.default.createElement(FixedSplineBackground, null), /* @__PURE__ */ import_react3.default.createElement("nav", { className: "sticky top-0 z-40 bg-[#07090e]/85 backdrop-blur-md border-b border-slate-800/80 pointer-events-auto" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between" }, /* @__PURE__ */ import_react3.default.createElement("a", { href: "#", className: "flex items-center gap-3 group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-500 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-300" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center" }, /* @__PURE__ */ import_react3.default.createElement(Terminal, { className: "w-5 h-5 text-cyan-400" }))), /* @__PURE__ */ import_react3.default.createElement("div", null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent" }, "Gautham Shajan"), /* @__PURE__ */ import_react3.default.createElement("span", { className: "block text-xs font-mono text-cyan-400/90 tracking-wider" }, "DEV & BRAND DESIGNER"))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "hidden md:flex items-center gap-8 text-sm font-medium text-slate-300" }, /* @__PURE__ */ import_react3.default.createElement("a", { href: "#projects", className: "hover:text-cyan-400 transition-colors" }, "Projects"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#services", className: "hover:text-cyan-400 transition-colors" }, "Services"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#skills", className: "hover:text-cyan-400 transition-colors" }, "Skills"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#contact", className: "hover:text-cyan-400 transition-colors" }, "Contact")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "hidden md:flex items-center gap-4" }, /* @__PURE__ */ import_react3.default.createElement(
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "relative min-h-screen bg-[#07090e] text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-black overflow-x-hidden" }, /* @__PURE__ */ import_react3.default.createElement(FixedSplineBackground, null), /* @__PURE__ */ import_react3.default.createElement("nav", { className: "sticky top-0 z-40 bg-[#07090e]/85 border-b border-slate-800/80 pointer-events-auto" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between" }, /* @__PURE__ */ import_react3.default.createElement("a", { href: "#", className: "flex items-center gap-3 group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-500 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-300" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center" }, /* @__PURE__ */ import_react3.default.createElement(Terminal, { className: "w-5 h-5 text-cyan-400" }))), /* @__PURE__ */ import_react3.default.createElement("div", null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent" }, "Gautham Shajan"), /* @__PURE__ */ import_react3.default.createElement("span", { className: "block text-xs font-mono text-cyan-400/90 tracking-wider" }, "DEV & BRAND DESIGNER"))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "hidden md:flex items-center gap-8 text-sm font-medium text-slate-300" }, /* @__PURE__ */ import_react3.default.createElement("a", { href: "#projects", className: "hover:text-cyan-400 transition-colors" }, "Projects"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#services", className: "hover:text-cyan-400 transition-colors" }, "Services"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#skills", className: "hover:text-cyan-400 transition-colors" }, "Skills"), /* @__PURE__ */ import_react3.default.createElement("a", { href: "#contact", className: "hover:text-cyan-400 transition-colors" }, "Contact")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "hidden md:flex items-center gap-4" }, /* @__PURE__ */ import_react3.default.createElement(
       "a",
       {
         href: "#contact",
