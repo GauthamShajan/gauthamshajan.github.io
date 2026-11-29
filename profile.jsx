@@ -128,7 +128,7 @@ export default function App() {
         client: 'Aura Dynamics Tech',
         year: '2025',
         role: 'Lead Brand Identity Designer.',
-        overview: 'Aura Dynamics needed a powerful, modern, and memorable visual brand identity that communicated cutting-edge innovation while retaining trust and human warmth for enterprise software applications.',
+        overview: '1000 Aura Dynamics needed a powerful, modern, and memorable visual brand identity that communicated cutting-edge innovation while retaining trust and human warmth for enterprise software applications.',
         logos: [
           { name: 'Primary Dark Logo', type: 'dark', bg: 'bg-slate-900', text: 'text-white', iconColor: 'from-cyan-400 to-indigo-500' },
           { name: 'Light Theme Monogram', type: 'light', bg: 'bg-slate-100', text: 'text-slate-900', iconColor: 'from-indigo-600 to-cyan-500' },
