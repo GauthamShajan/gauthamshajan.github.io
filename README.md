@@ -2,6 +2,8 @@
 
 Portfolio site. Plain HTML, CSS and TypeScript, built with Vite. Every push to `main` is built and deployed to GitHub Pages.
 
+In the repository's Settings, Pages, the source must be **GitHub Actions**. With "Deploy from a branch", GitHub also publishes the unbuilt source over the built site, and the 3D scene, scripts and images go missing.
+
 ```sh
 npm install
 npm run dev      # http://localhost:5173
