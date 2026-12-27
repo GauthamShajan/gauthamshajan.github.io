@@ -23,7 +23,7 @@ uniform mat3 uTurn[${MAX_OBJECTS}];
 uniform vec3 uPivot[${MAX_OBJECTS}];
 uniform mat3 uView;
 uniform vec3 uLens;
-out mediump vec3 vNormal;
+out mediump float vSheen;
 out mediump vec3 vColor;
 void main() {
   int id = int(colorAndId.w);
@@ -32,20 +32,20 @@ void main() {
   float depth = uLens.z - p.z;
   // Near plane at 3, far plane at 7.
   gl_Position = vec4(p.xy * uLens.xy * uLens.z, 2.5 * depth - 10.5, depth);
-  vNormal = uView * (uTurn[id] * normal);
+  // The colours already hold the light of the resting pose. Turning only adds the difference.
+  vec3 n = normalize(normal);
+  vec3 turned = uView * (uTurn[id] * n);
+  vSheen = dot(turned - n, vec3(-0.41, 0.74, 0.53));
   vColor = colorAndId.rgb / 255.0;
 }`;
 
 const FRAGMENT = `#version 300 es
 precision mediump float;
-in vec3 vNormal;
+in float vSheen;
 in vec3 vColor;
 out vec4 color;
 void main() {
-  vec3 n = normalize(vNormal);
-  float light = 0.5 + 0.5 * dot(n, vec3(-0.41, 0.74, 0.53));
-  float edge = 1.0 - max(n.z, 0.0);
-  color = vec4(vColor * (0.62 + 0.46 * light) + vec3(1.0, 0.82, 0.9) * edge * edge * edge * light * 0.45, 1.0);
+  color = vec4(vColor * (1.0 + 0.25 * vSheen) + max(vSheen, 0.0) * 0.06, 1.0);
 }`;
 
 interface SceneData {
@@ -197,7 +197,7 @@ export async function startRibbon(canvas: HTMLCanvasElement, url: string, onLost
     gl.uniformMatrix3fv(uView, false, view);
     for (let i = 0; i < scene.objects; i++) {
       // Neighbours turn by slightly different amounts, so they read as separate things.
-      const own = i % 2 ? 0.35 : -0.35;
+      const own = scene.objects === 1 ? 0 : i % 2 ? 0.35 : -0.35;
       writeTurn(turns, i * 9, yaw * own, pitch * own);
     }
     gl.uniformMatrix3fv(uTurn, false, turns);

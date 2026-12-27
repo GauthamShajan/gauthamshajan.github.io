@@ -4,11 +4,13 @@
  * those of software rendering: far slower than a phone, but fair for comparing the two.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync } from 'node:fs';
 import { allowSoftwareRendering, openSite } from './browser.ts';
 
 const run = (...args: string[]) => execFileSync('node', args, { encoding: 'utf8' });
-run('scene/make-standin.ts', '--out', '.stress/models', '--extra', '10');
+rmSync('.stress/models', { recursive: true, force: true });
+cpSync('scene/models', '.stress/models', { recursive: true });
+run('tools/make-test-ribbons.ts', '--out', '.stress/models', '--count', '10');
 console.log(run('scene/build-scene.ts', '--models', '.stress/models', '--out', '.stress/scene.bin').trim());
 
 /** Times each draw call and counts them per frame. */

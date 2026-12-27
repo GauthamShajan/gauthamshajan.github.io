@@ -12,11 +12,12 @@ Needs Node 22.18 or newer. The text is all in `index.html`.
 
 ## Changing the 3D scene
 
-The two ribbons are stand-ins. To use the real model:
+`scene/models/brand-logo.glb` is the "Brand Logo" ribbon from Spline. Its shape was read from the Spline file, and its colours were taken from Spline's own front and back renders, because the site does not run Spline's layered materials.
 
-1. In Spline, export the scene as GLB.
-2. Delete `scene/models/standin-g.glb` and `standin-s.glb`, and put the export in `scene/models/`.
-3. Run `npm run poster`. It rebuilds the scene and retakes the still picture and the link preview image. It needs Chrome; set `CHROME_PATH` if it is not found.
+To change it:
+
+1. Put the new `.glb` in `scene/models/` in place of the old one.
+2. Run `npm run poster`. It rebuilds the scene and retakes the still picture and the link preview image. It needs Chrome; set `CHROME_PATH` if it is not found.
 
 You can add more `.glb` files to the same folder, up to 32 objects in total. Plain and vertex colours carry over. Image textures and Spline's layered materials do not.
 

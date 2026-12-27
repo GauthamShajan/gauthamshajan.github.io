@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "npm run scene && vite",
     "scene": "node scene/build-scene.ts",
-    "standin": "node scene/make-standin.ts",
     "poster": "npm run build && node tools/poster.ts",
     "bench": "npm run build && node tools/bench.ts",
     "check": "tsc --noEmit",

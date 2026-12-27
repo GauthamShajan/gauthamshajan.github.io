@@ -55,6 +55,13 @@ const cross = (a: number[], b: number[]): [number, number, number] => [
   a[0] * b[1] - a[1] * b[0],
 ];
 
+/** Light on a surface facing `n`: a multiplier, then a pink-white edge glow to add. */
+function light(n: number[]): [number, number, number, number] {
+  const facing = 0.5 + 0.5 * (n[0] * -0.41 + n[1] * 0.74 + n[2] * 0.53);
+  const glow = (1 - Math.max(n[2], 0)) ** 3 * facing * 0.45;
+  return [0.62 + 0.46 * facing, glow, glow * 0.82, glow * 0.9];
+}
+
 /** Normals need the inverse transpose, which is the cofactor matrix up to scale. */
 function normalMatrix(m: ArrayLike<number>): number[] {
   const c0 = [m[0], m[1], m[2]], c1 = [m[4], m[5], m[6]], c2 = [m[8], m[9], m[10]];
@@ -121,7 +128,10 @@ async function readParts(dir: string): Promise<Part[]> {
           const turned = normalize(transform(forNormals, n, 0));
           merged.normals.push(...(mirrored ? turned.map((x) => -x) : turned));
           const c = color ? color.getElement(v, []) : [1, 1, 1];
-          for (let x = 0; x < 3; x++) merged.colors.push(linearToSrgb(Math.min(1, c[x] * tint[x])));
+          const lit = node.getExtras().shaded ? [1, 0, 0, 0] : light(turned);
+          for (let x = 0; x < 3; x++) {
+            merged.colors.push(Math.min(1, linearToSrgb(Math.min(1, c[x] * tint[x])) * lit[0] + lit[x + 1]));
+          }
           merged.reveal.push(usesUv ? uv!.getElement(v, [])[0] : -1);
         }
         for (let t = 0; t < indices.length; t += 3) {
@@ -158,6 +168,35 @@ function fitToUnit(parts: Part[]) {
       positions[i] = (positions[i] - (min[i % 3] + max[i % 3]) / 2) * scale;
     }
   }
+}
+
+/** Splits the budget by object size. What small objects leave unused goes to the others. */
+function shareBudget(parts: Part[]): number[] {
+  const sizes = parts.map(({ positions }) => {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    positions.forEach((v, i) => {
+      min[i % 3] = Math.min(min[i % 3], v);
+      max[i % 3] = Math.max(max[i % 3], v);
+    });
+    return Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+  });
+  const share = parts.map(() => 0);
+  let open = parts.map((_, i) => i);
+  let left = TRIANGLE_BUDGET;
+  while (open.length > 0) {
+    const total = open.reduce((n, i) => n + sizes[i], 0);
+    const settled = open.filter((i) => parts[i].indices.length / 3 <= (left * sizes[i]) / total);
+    if (settled.length === 0) {
+      for (const i of open) share[i] = (left * sizes[i]) / total;
+      break;
+    }
+    for (const i of settled) {
+      share[i] = parts[i].indices.length / 3;
+      left -= share[i];
+    }
+    open = open.filter((i) => !settled.includes(i));
+  }
+  return share;
 }
 
 function simplify(part: Part, targetTriangles: number): Uint32Array {
@@ -208,13 +247,13 @@ if (parts.length > MAX_OBJECTS) {
 fitToUnit(parts);
 
 const before = parts.reduce((n, p) => n + p.indices.length / 3, 0);
-const ratio = Math.min(1, TRIANGLE_BUDGET / before);
+const allowance = shareBudget(parts);
 
 const triangles: { tri: number[]; at: number }[] = [];
 const vertices: { part: number; v: number }[] = [];
 const pivots = new Float32Array(parts.length * 3);
 parts.forEach((part, id) => {
-  const kept = orderByReveal(part, simplify(part, (part.indices.length / 3) * ratio));
+  const kept = orderByReveal(part, simplify(part, allowance[id]));
   const renumbered = new Map<number, number>();
   kept.sort((a, b) => a.at - b.at);
   for (const { tri, at } of kept) {

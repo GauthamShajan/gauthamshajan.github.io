@@ -1,9 +1,7 @@
 /**
- * STAND-IN ARTWORK. Two ribbons that trace a "g" and an "s", modelled by eye on the
- * old Spline scene. Delete scene/models/standin-*.glb once the real export is in place.
+ * Makes ribbons that circle the logo, as extra load for tools/bench.ts.
  *
- *   npm run standin                       writes scene/models/standin-g.glb and standin-s.glb
- *   ... -- --out <dir> --extra 10         also writes 10 more ribbons, for tools/bench.ts
+ *   node tools/make-test-ribbons.ts --out <dir> --count 10
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,8 +12,8 @@ type Vec3 = [number, number, number];
 
 const { values: args } = parseArgs({
   options: {
-    out: { type: 'string', default: 'scene/models' },
-    extra: { type: 'string', default: '0' },
+    out: { type: 'string', default: '.stress/models' },
+    count: { type: 'string', default: '10' },
   },
 });
 
@@ -145,50 +143,37 @@ async function write(ribbon: Ribbon) {
   await new NodeIO().write(join(args.out, `${ribbon.name}.glb`), doc);
 }
 
-const G: Ribbon = {
-  name: 'standin-g',
-  radius: 0.34,
-  twist: 2.2,
-  path: [
-    [0.75, 1.75, 0], [-0.1, 1.85, 0.1], [-1.0, 1.4, 0.1], [-1.3, 0.55, 0], [-0.85, -0.05, -0.1],
-    [-0.05, 0.25, -0.1], [0.6, 1.0, 0.1], [1.05, 1.35, 0.45], [1.15, 0.8, 0.65], [0.95, -0.2, 0.6],
-    [0.65, -1.3, 0.45], [0.05, -2.15, 0.2], [-0.7, -2.3, -0.1], [-0.95, -1.7, -0.35],
-    [-0.35, -0.95, -0.5], [0.7, -0.35, -0.6], [1.6, 0.15, -0.6],
-  ],
-  bands: [
+const PALETTES = [
+  [
     ['#ff0014', '#ff0014', '#e8003a'], ['#ff2e6e', '#ff4f86', '#ff2e6e'],
     ['#c42a5c', '#8a5fa8', '#b04a90'], ['#7a62b0', '#c04f86', '#00b89c'],
     ['#ff9aa8', '#ffb3bd', '#c9a6d8'], ['#d61a4c', '#ff2e6e', '#7a62b0'],
     ['#ff5a78', '#a65a9c', '#ff0014'],
   ],
-};
-
-const S: Ribbon = {
-  name: 'standin-s',
-  radius: 0.34,
-  twist: -2.6,
-  path: [
-    [2.75, 0.75, -0.35], [3.2, 1.45, -0.2], [2.75, 2.1, 0], [2.0, 1.95, 0.15], [1.75, 1.2, 0.25],
-    [2.25, 0.35, 0.3], [3.0, -0.4, 0.25], [3.4, -1.3, 0.1], [2.95, -2.15, 0], [2.1, -2.3, 0],
-    [1.5, -1.75, 0.05], [1.65, -1.0, 0.1],
-  ],
-  bands: [
+  [
     ['#00c9a7', '#00d1ae', '#00b894'], ['#ffb199', '#ffc27a', '#ff9d9d'],
     ['#ff7fb0', '#c79ad6', '#ff5a8c'], ['#8e7cc3', '#a08ad0', '#8a5fa8'],
     ['#00a58e', '#0a9a90', '#00c9a7'], ['#f7a8d0', '#ff2e6e', '#d8b4e8'],
     ['#19d3b5', '#ff9a86', '#00b89c'],
   ],
-};
+];
 
-await write(G);
-await write(S);
-
-for (let i = 0; i < Number(args.extra); i++) {
-  const a = (i / Number(args.extra)) * Math.PI * 2;
-  const [cx, cy] = [1 + Math.cos(a) * 3, Math.sin(a) * 2.6];
+// The logo's centre and scale, in Spline units.
+const CENTRE = [-4, -87, 425];
+const SCALE = 230;
+const count = Number(args.count);
+for (let i = 0; i < count; i++) {
+  const a = (i / count) * Math.PI * 2;
   const path = Array.from({ length: 9 }, (_, k): Vec3 => {
     const b = (k / 8) * Math.PI * 1.7 + a;
-    return [cx + Math.cos(b) * 0.7, cy + Math.sin(b) * 0.7, k * 0.08 - 1];
+    return [
+      CENTRE[0] + (Math.cos(a) * 3 + Math.cos(b) * 0.7) * SCALE,
+      CENTRE[1] + (Math.sin(a) * 2.6 + Math.sin(b) * 0.7) * SCALE,
+      CENTRE[2] + (k * 0.08 - 1) * SCALE,
+    ];
   });
-  await write({ ...(i % 2 ? G : S), name: `extra-${String(i).padStart(2, '0')}`, path, radius: 0.22 });
+  await write({
+    name: `extra-${String(i).padStart(2, '0')}`,
+    path, radius: 0.22 * SCALE, twist: 2.2, bands: PALETTES[i % 2],
+  });
 }
