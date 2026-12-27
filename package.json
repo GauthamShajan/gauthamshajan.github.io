@@ -1,0 +1,26 @@
+{
+  "name": "gauthamshajan-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run scene && vite",
+    "scene": "node scene/build-scene.ts",
+    "poster": "npm run build && node tools/poster.ts",
+    "bench": "npm run build && node tools/bench.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run scene && npm run check && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
