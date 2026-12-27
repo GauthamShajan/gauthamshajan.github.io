@@ -263,8 +263,9 @@ export async function startRibbon(canvas: HTMLCanvasElement, url: string, onLost
     wake();
   }).observe(canvas);
 
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  new IntersectionObserver((entries) => {
+    // One call can carry several changes, oldest first. Only the last is current.
+    visible = entries[entries.length - 1].isIntersecting;
     wake();
   }).observe(canvas);
 
