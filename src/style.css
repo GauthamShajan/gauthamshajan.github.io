@@ -1,8 +1,9 @@
 @font-face {
   font-family: Anybody;
   src: url('./fonts/anybody.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 50% 150%;
+  /* Trimmed to the one weight and the widths the headings use. */
+  font-weight: 800;
+  font-stretch: 100% 105%;
   font-display: swap;
 }
 @font-face {
