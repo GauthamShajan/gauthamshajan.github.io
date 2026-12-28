@@ -98,9 +98,9 @@
           <h2>HookPulse</h2>
           <p class="lead">A desktop app for inspecting and replaying webhooks on your own machine, even one with no internet access.</p>
           <ul>
-            <li>Captures 5,000+ requests a minute in a separate process, so the UI thread is never blocked.</li>
+            <li>Captures 5,000+ requests a minute in a separate process, away from the UI thread.</li>
             <li>Keeps the latest 50,000 events in SQLite, with small indexed records split from the heavy payloads.</li>
-            <li>Scrolls the log at 60 frames a second, and pauses it while you read.</li>
+            <li>Scrolls the log at an average above 60 frames a second, and pauses it while you read.</li>
             <li>Retries failed deliveries with exponential backoff and jitter, and remembers them after a restart.</li>
           </ul>
           <p>Built with TypeScript, Electron, React, SQLite, Drizzle and WebSockets. Tested with Vitest, Playwright and Docker load tests.</p>
