@@ -167,6 +167,23 @@ h4 { font-size: 1.3rem; line-height: 1.25; font-weight: 700; margin-bottom: 0.4r
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .note { margin-top: 1rem; font-size: 0.875rem; color: #cfc6d3; }
 
+.citeback { background: var(--lilac); }
+.cited {
+  align-self: start;
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 1.75rem;
+  background: var(--black);
+  color: var(--white);
+}
+.asked { font-size: 1.3rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.cited blockquote { margin: 0; padding: 1.25rem; border-radius: 0.75rem; background: var(--white); color: var(--black); }
+.cited mark { padding: 0.1em 0.2em; background: var(--peach); color: var(--black); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cited > p mark { padding: 0.1em 0.45em; border-radius: 0.25rem; font-weight: 700; }
+.cited figcaption { font-size: 0.875rem; color: #cfc6d3; }
+
 .skills dl { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 2.25rem clamp(2rem, 5vw, 5rem); }
 dt { font-weight: 700; color: var(--lilac); }
 dd { font-size: 1.2rem; line-height: 1.5; max-width: 32rem; }
@@ -187,6 +204,10 @@ dd { font-size: 1.2rem; line-height: 1.5; max-width: 32rem; }
   .intro { grid-row: 3; padding: 1.5rem 0 4rem; }
   .intro .lead { margin: 1.25rem 0 1.5rem; }
   .open { margin-top: 1.5rem; }
+}
+
+@media (max-width: 26rem) {
+  nav { flex-wrap: wrap; gap: 0 0.75rem; font-size: 0.9375rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

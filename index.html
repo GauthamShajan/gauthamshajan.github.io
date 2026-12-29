@@ -43,6 +43,7 @@
       <nav aria-label="Main">
         <a href="#work">Work</a>
         <a href="#hookpulse">HookPulse</a>
+        <a href="#citeback">Citeback</a>
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -135,6 +136,30 @@
           <p class="status" role="status"></p>
           <p class="note">A simulation that runs in this page. Nothing is sent.</p>
         </div>
+      </section>
+
+      <section id="citeback" class="project citeback">
+        <div class="pitch">
+          <h2>Citeback</h2>
+          <p class="lead">Ask questions about your own documents and see the exact passage behind each answer.</p>
+          <ul>
+            <li>Opens the source page from any citation, with the cited passage highlighted.</li>
+            <li>Says when the documents don’t have the answer.</li>
+            <li>Searches by meaning and by exact words in PostgreSQL with pgvector, then re-ranks the best 20 results.</li>
+            <li>Finds the right passage in its top five results for 91% of 32 test questions about the PostgreSQL manual.</li>
+          </ul>
+          <p>Built with Python, FastAPI, LangChain, PostgreSQL, Groq, React and TypeScript. Tested with pytest and Vitest.</p>
+          <p><a class="button" href="https://github.com/GauthamShajan/citeback">Citeback on GitHub</a></p>
+        </div>
+
+        <figure class="cited">
+          <p class="asked">Why can’t a GIN index answer a query without visiting the table?</p>
+          <p>GIN indexes cannot support index-only scans because each index entry typically holds only part of the original data value, so the index alone cannot answer the query. <mark>1</mark></p>
+          <blockquote>
+            <p>The underlying requirement is that the index must physically store, or else be able to reconstruct, the original data value for each index entry. <mark>As a counterexample, GIN indexes cannot support index-only scans because each index entry typically holds only part of the original data value.</mark></p>
+          </blockquote>
+          <figcaption>A real answer from Citeback, with its source in the PostgreSQL 18 manual.</figcaption>
+        </figure>
       </section>
 
       <section id="skills" class="skills">
