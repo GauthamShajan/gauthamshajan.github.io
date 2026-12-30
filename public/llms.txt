@@ -1,6 +1,6 @@
 # Gautham Shajan
 
-> Full-stack software engineer in Bengaluru, India, with 3.5+ years of building software for factory floors and service centers. Builds offline-first desktop apps and real-time dashboards with React, TypeScript, Node.js and Electron.
+> Full-stack software engineer in Bengaluru, India, with 3+ years of building software for factory floors and service centers. Builds offline-first desktop apps and real-time dashboards with React, TypeScript, Node.js and Electron.
 
 Works at Tata Elxsi. Open to SDE-2 and full-stack roles in Bengaluru or remote, from mid-January 2027.
 
