@@ -10,7 +10,7 @@ npm run dev      # http://localhost:5173
 npm run build    # writes dist/
 ```
 
-Needs Node 22.18 or newer. The text is all in `index.html`.
+Needs Node 22.18 or newer. The home page text is in `index.html`, and each project has its own page in `projects/`. A new page also needs a line in `vite.config.ts` and `public/sitemap.xml`.
 
 ## Changing the 3D scene
 

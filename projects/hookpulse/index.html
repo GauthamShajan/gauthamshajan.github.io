@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HookPulse: an offline webhook inspector and replay tool</title>
+    <meta name="description" content="HookPulse is a desktop app that captures, inspects and replays webhooks on your own machine. How it works, what I measured and where it falls short." />
+    <meta name="author" content="Gautham Shajan" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://gauthamshajan.github.io/projects/hookpulse/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="HookPulse: an offline webhook inspector and replay tool" />
+    <meta property="og:description" content="Capture, inspect and replay webhooks on your own machine. How it works and what I measured." />
+    <meta property="og:url" content="https://gauthamshajan.github.io/projects/hookpulse/" />
+    <meta property="og:image" content="https://gauthamshajan.github.io/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "HookPulse",
+            "description": "A desktop app that captures, inspects and replays webhooks on your own machine.",
+            "url": "https://gauthamshajan.github.io/projects/hookpulse/",
+            "codeRepository": "https://github.com/GauthamShajan/hook-pulse",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "Electron",
+            "author": { "@type": "Person", "name": "Gautham Shajan", "url": "https://gauthamshajan.github.io/" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Gautham Shajan", "item": "https://gauthamshajan.github.io/" },
+              { "@type": "ListItem", "position": 2, "name": "HookPulse" }
+            ]
+          }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/src/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/hookpulse.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="top">
+      <nav aria-label="Main">
+        <a class="home" href="../../">Gautham Shajan</a>
+        <a href="./" aria-current="page">HookPulse</a>
+        <a href="../citeback/">Citeback</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="project title">
+        <div class="pitch">
+          <h1>HookPulse</h1>
+          <p class="lead">A desktop app that captures, inspects and replays webhooks on your own machine, even one with no internet access.</p>
+          <p>Cloud webhook tools see every payload you send them. HookPulse keeps headers, bodies and the replay queue in a SQLite file on your disk, so staging data never has to leave your computer.</p>
+          <p>Built with TypeScript, Electron, React, SQLite, Drizzle and WebSockets.</p>
+          <p><a class="button" href="https://github.com/GauthamShajan/hook-pulse">HookPulse on GitHub</a></p>
+        </div>
+
+        <div class="delivery" hidden>
+          <h2>Try the retry logic</h2>
+          <p>Switch the endpoint off, send a webhook, then switch it back on before the fifth attempt.</p>
+          <div class="controls">
+            <button class="send" type="button">Send a webhook</button>
+            <label><input class="online" type="checkbox" role="switch" checked /> Endpoint</label>
+          </div>
+          <ul class="events"></ul>
+          <p class="status" role="status"></p>
+          <p class="note">A sped-up simulation that runs in this page. Nothing is sent.</p>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Capturing without freezing the window</h2>
+        <div class="body">
+          <p>SQLite calls in Node block the process they run in. So the HTTP server, the database and the replay engine all live in a separate worker process. A slow query can delay a capture for a moment, but it can’t freeze the window.</p>
+          <ol class="steps">
+            <li>The server reads the request, answers <code>200</code> and puts the event in memory.</li>
+            <li>Every 100 ms, or once 250 events are waiting, the batch is written in one transaction.</li>
+            <li>Small summaries go to the event log over a local WebSocket.</li>
+            <li>Headers and bodies are loaded only when you open an event.</li>
+          </ol>
+          <div>
+            <h3>The trade-off</h3>
+            <p>The sender gets its <code>200</code> before the event is on disk, so a crash can lose up to 100 ms of events. In return, the sender never waits for a disk write.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Retrying failed webhooks</h2>
+        <div class="body">
+          <p>When an endpoint is down, HookPulse waits and tries again, up to five times. The longest wait doubles after each failure. Half of every wait is fixed, to give the endpoint time to recover. The other half is random, so webhooks that failed together don’t all come back at once.</p>
+          <figure class="waits">
+            <ol>
+              <li style="--wait: 12.5%"><span>After attempt 1</span><i></i><b>0.5 to 1 s</b></li>
+              <li style="--wait: 25%"><span>After attempt 2</span><i></i><b>1 to 2 s</b></li>
+              <li style="--wait: 50%"><span>After attempt 3</span><i></i><b>2 to 4 s</b></li>
+              <li style="--wait: 100%"><span>After attempt 4</span><i></i><b>4 to 8 s</b></li>
+            </ol>
+            <figcaption>The solid part is the fixed wait. The striped part is random.</figcaption>
+          </figure>
+          <div>
+            <h3>Only failures that can fix themselves</h3>
+            <p>Network errors, timeouts, <code>408</code>, <code>425</code>, <code>429</code> and <code>5xx</code> answers are retried. A <code>404</code> won’t improve by asking again, so the job stops there. Redirects aren’t followed, because that could send the payload to a host you didn’t choose.</p>
+          </div>
+          <div>
+            <h3>Closing the app loses nothing</h3>
+            <p>The queue is a SQLite table, and every status change is saved before the next step. Each attempt is counted before its request goes out, so a webhook that crashes the app can’t loop forever.</p>
+          </div>
+          <div>
+            <h3>At least once, not exactly once</h3>
+            <p>If the app stops after the endpoint has handled a request but before the answer is saved, that webhook is sent again. Every replay carries an <code>x-hookpulse-replay-id</code> header, so the receiver can spot repeats.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes numbers">
+        <h2>What I measured</h2>
+        <div class="body">
+          <p>I sent 6,000 webhooks a minute from a Docker container for one minute, five times over. The laptop has a Core i5-10300H and a 144 Hz display.</p>
+          <table>
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">Result over five runs</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Webhooks stored</th><td>29,999 of 30,000</td></tr>
+              <tr><th scope="row">Median answer time</th><td>1.7 to 2.2 ms</td></tr>
+              <tr><th scope="row">99% of answers within</th><td>6 to 10 ms in four runs, 1.6 s in the other</td></tr>
+              <tr><th scope="row">Average frame rate, live log</th><td>141 to 144 fps</td></tr>
+              <tr><th scope="row">Average frame rate, scrolling</th><td>79 to 95 fps</td></tr>
+            </tbody>
+          </table>
+          <p>The missing webhook timed out and never got an answer. I didn’t find the cause, though later tests point to the network layer rather than the app. Every webhook that HookPulse answered was stored.</p>
+          <p>In a separate test, I sent 200 replays to an endpoint that was down for five seconds. All 200 were delivered exactly once, about eight seconds after it recovered. A second run gave the same result.</p>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Known limits</h2>
+        <div class="body">
+          <ul class="dots">
+            <li>The log shows the newest 5,000 events. SQLite keeps 50,000, but you can’t scroll to the older ones yet.</li>
+            <li>Bodies over 512 KB are cut, and can’t be replayed.</li>
+            <li>Bodies are stored as text, so binary payloads aren’t kept exactly.</li>
+            <li>Four replays can be in flight at once, so they may arrive in a different order.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Run it yourself</h2>
+        <div class="body">
+          <p>You need Node.js 20 or newer and C++ build tools, which the SQLite library uses.</p>
+          <pre tabindex="0"><code>git clone https://github.com/GauthamShajan/hook-pulse.git
+cd hook-pulse
+npm install
+npm run dev</code></pre>
+          <p>Then point any webhook at <code>http://localhost:4040/webhook</code>. The <a href="https://github.com/GauthamShajan/hook-pulse/blob/HEAD/ARCHITECTURE.md">architecture notes</a> have the full test results.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <h2>Have a system that can’t afford to stop?</h2>
+      <p class="address"><a href="mailto:gauthamshajan@gmail.com">gauthamshajan@gmail.com</a></p>
+      <p class="actions">
+        <a class="button" href="../citeback/">Next project: Citeback</a>
+        <a class="button quiet" href="../../">All my work</a>
+        <a class="button quiet" href="https://www.linkedin.com/in/gauthamshajan">LinkedIn</a>
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Citeback: document Q&amp;A that cites the exact passage</title>
+    <meta name="description" content="Citeback answers questions about your own documents and shows the passage behind each answer. How its hybrid search works, and how often it finds the right passage." />
+    <meta name="author" content="Gautham Shajan" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://gauthamshajan.github.io/projects/citeback/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Citeback: document Q&amp;A that cites the exact passage" />
+    <meta property="og:description" content="Ask questions about your own documents and see the passage behind each answer. How it works and how well." />
+    <meta property="og:url" content="https://gauthamshajan.github.io/projects/citeback/" />
+    <meta property="og:image" content="https://gauthamshajan.github.io/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Citeback",
+            "description": "Answers questions about your own documents and shows the exact passage behind each answer.",
+            "url": "https://gauthamshajan.github.io/projects/citeback/",
+            "codeRepository": "https://github.com/GauthamShajan/citeback",
+            "programmingLanguage": ["Python", "TypeScript"],
+            "author": { "@type": "Person", "name": "Gautham Shajan", "url": "https://gauthamshajan.github.io/" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Gautham Shajan", "item": "https://gauthamshajan.github.io/" },
+              { "@type": "ListItem", "position": 2, "name": "Citeback" }
+            ]
+          }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/src/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="top">
+      <nav aria-label="Main">
+        <a class="home" href="../../">Gautham Shajan</a>
+        <a href="../hookpulse/">HookPulse</a>
+        <a href="./" aria-current="page">Citeback</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="project citeback title">
+        <div class="pitch">
+          <h1>Citeback</h1>
+          <p class="lead">Ask questions about your own documents and see the exact passage behind each answer.</p>
+          <p>Click a citation and the source page opens with that passage highlighted. If the documents don’t have the answer, Citeback is built to say so instead of guessing.</p>
+          <p>Built with Python, FastAPI, LangChain, PostgreSQL, Groq, React and TypeScript.</p>
+          <p><a class="button" href="https://github.com/GauthamShajan/citeback">Citeback on GitHub</a></p>
+        </div>
+
+        <figure class="cited">
+          <p class="asked">Why can’t a GIN index answer a query without visiting the table?</p>
+          <p>GIN indexes cannot support index-only scans because each index entry typically holds only part of the original data value, so the index alone cannot answer the query. <mark>1</mark></p>
+          <blockquote>
+            <p>The underlying requirement is that the index must physically store, or else be able to reconstruct, the original data value for each index entry. <mark>As a counterexample, GIN indexes cannot support index-only scans because each index entry typically holds only part of the original data value.</mark></p>
+          </blockquote>
+          <figcaption>A real answer from Citeback, with its source in the PostgreSQL 18 manual.</figcaption>
+        </figure>
+      </section>
+
+      <section class="notes">
+        <h2>From question to cited answer</h2>
+        <div class="body">
+          <p>Uploaded PDFs, Markdown and text files are split into overlapping chunks. Each chunk remembers where it starts and ends on its page, so the highlight you see is that exact text and not a search for similar words.</p>
+          <ol class="steps">
+            <li>Two searches run in PostgreSQL. One matches meaning with pgvector, the other matches exact words.</li>
+            <li>The two result lists are merged by position, using reciprocal rank fusion.</li>
+            <li>A re-ranking model reads the question beside each of the best 20 passages and puts them in order.</li>
+            <li>If none is related to the question, it stops there and says so.</li>
+            <li>Otherwise a language model writes an answer from the best five, and is told to cite one for every sentence.</li>
+          </ol>
+          <div>
+            <h3>What leaves your machine</h3>
+            <p>Your files, the search and the re-ranking stay local. Only the question and those five passages go to Groq, which runs the language model.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Why it works this way</h2>
+        <div class="body">
+          <div>
+            <h3>Two searches instead of one</h3>
+            <p>Searching by meaning can miss exact terms, such as the name of a setting. Searching by words misses questions phrased differently. Their scores can’t be added together, so I merge their rankings instead.</p>
+          </div>
+          <div>
+            <h3>PostgreSQL instead of a vector database</h3>
+            <p>Documents, page text and vectors live in one place. Deleting a document removes its vectors in the same transaction, and keyword search is built in.</p>
+          </div>
+          <div>
+            <h3>Citations are checked</h3>
+            <p>The server ignores any citation to a passage it didn’t supply, and an answer with no valid citation is shown with a warning. That proves the passage exists. It doesn’t prove the passage supports the sentence, which is why the source is one click away.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes numbers">
+        <h2>Does it find the right passage?</h2>
+        <div class="body">
+          <p>I wrote 64 questions about 16 pages of the PostgreSQL manual, each with a quote that answers it. I chose the settings on half of them and measured on the other 32.</p>
+          <table>
+            <caption>How often the right passage was in the top results</caption>
+            <thead>
+              <tr><th scope="col">Search</th><th scope="col">Top 1</th><th scope="col">Top 3</th><th scope="col">Top 5</th><th scope="col">Median time</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Meaning only</th><td>44%</td><td>69%</td><td>78%</td><td>12 ms</td></tr>
+              <tr><th scope="row">Words only</th><td>56%</td><td>84%</td><td>91%</td><td>12 ms</td></tr>
+              <tr><th scope="row">Both, merged</th><td>66%</td><td>84%</td><td>88%</td><td>13 ms</td></tr>
+              <tr class="used"><th scope="row">Both, re-ranked (used by the app)</th><td>62%</td><td>88%</td><td>91%</td><td>774 ms</td></tr>
+            </tbody>
+          </table>
+          <p>This is a small test. One question is worth three percentage points, so small gaps between rows mean little. Re-ranking helped much more on the questions I used for tuning than on these.</p>
+          <div>
+            <h3>The written answers</h3>
+            <p>I also checked 14 answers by hand. Of the 10 questions the documents could answer, eight answers were correct, one was incomplete and one was wrong, with a citation. The other four weren’t covered by the documents, and Citeback said so each time.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Known limits</h2>
+        <div class="body">
+          <ul class="dots">
+            <li>Each question stands alone, so follow-ups don’t see earlier ones.</li>
+            <li>Scanned PDFs need text recognition first.</li>
+            <li>A sentence that continues on the next PDF page is split in two.</li>
+            <li>There is no login. It’s made to run on your own machine, not a public server.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>Run it yourself</h2>
+        <div class="body">
+          <p>You need Docker and a free Groq API key.</p>
+          <pre tabindex="0"><code>git clone https://github.com/GauthamShajan/citeback.git
+cd citeback
+cp .env.example .env    # add your GROQ_API_KEY
+docker compose up --build</code></pre>
+          <p>Then open <code>http://localhost:8080</code>. The <a href="https://github.com/GauthamShajan/citeback#readme">README</a> also covers running it without Docker and repeating the measurements.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <h2>Have a system that can’t afford to stop?</h2>
+      <p class="address"><a href="mailto:gauthamshajan@gmail.com">gauthamshajan@gmail.com</a></p>
+      <p class="actions">
+        <a class="button" href="../hookpulse/">Next project: HookPulse</a>
+        <a class="button quiet" href="../../">All my work</a>
+        <a class="button quiet" href="https://www.linkedin.com/in/gauthamshajan">LinkedIn</a>
+      </p>
+    </footer>
+  </body>
+</html>
