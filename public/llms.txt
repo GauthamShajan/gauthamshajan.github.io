@@ -1,0 +1,24 @@
+# Gautham Shajan
+
+> Full-stack software engineer in Bengaluru, India, with 3.5+ years of building software for factory floors and service centers. Builds offline-first desktop apps and real-time dashboards with React, TypeScript, Node.js and Electron.
+
+Works at Tata Elxsi. Open to SDE-2 and full-stack roles in Bengaluru or remote, from mid-January 2027.
+
+## Portfolio
+
+- [Home page](https://gauthamshajan.github.io/): work experience, projects, skills and contact details
+
+## Projects
+
+- [HookPulse](https://gauthamshajan.github.io/projects/hookpulse/): a desktop app that captures, inspects and replays webhooks on your own machine. Covers how it works, load test results and known limits
+- [Citeback](https://gauthamshajan.github.io/projects/citeback/): answers questions about your own documents and shows the exact passage behind each answer. Covers its hybrid search, retrieval accuracy and known limits
+
+## Source code
+
+- [HookPulse on GitHub](https://github.com/GauthamShajan/hook-pulse): TypeScript, Electron, React and SQLite
+- [HookPulse architecture](https://github.com/GauthamShajan/hook-pulse/blob/HEAD/ARCHITECTURE.md): design notes for the app
+- [Citeback on GitHub](https://github.com/GauthamShajan/citeback): Python, FastAPI, LangChain, PostgreSQL and React
+
+## Optional
+
+- [GitHub profile](https://github.com/GauthamShajan): all public repositories
