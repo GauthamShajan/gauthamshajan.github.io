@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:03.400
+What happens when 200 webhooks fail at once?
+
+00:00:03.900 --> 00:00:06.570
+HookPulse catches webhooks on your own machine,
+
+00:00:07.150 --> 00:00:08.990
+and lets you look inside any of them.
+
+00:00:09.700 --> 00:00:13.370
+If the endpoint is down, it waits longer before each retry.
+
+00:00:13.900 --> 00:00:16.280
+Once it's back, the webhook is delivered.
+
+00:00:16.500 --> 00:00:20.570
+The random part spreads them out. Here, all 200 arrived.
+
+00:00:21.250 --> 00:00:22.030
+HookPulse!
