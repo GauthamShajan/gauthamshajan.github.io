@@ -42,13 +42,15 @@
     </script>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/look.ts"></script>
+    <script type="module" src="/src/up.ts"></script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    <header class="hero">
+    <header class="top">
       <nav aria-label="Main">
+        <a class="home" href="#top"><img src="/logo.webp" width="139" height="136" alt="" /><span>Gautham Shajan</span></a>
         <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
         <a href="./skills/">Skills</a>
@@ -63,21 +65,24 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--teal)" d="M2 2h9.5v9.5H2z" /><path fill="var(--peach)" d="M12.5 2H22v9.5h-9.5z" /><path fill="var(--lilac)" d="M2 12.5h9.5V22H2z" /><path fill="var(--pink)" d="M12.5 12.5H22V22h-9.5z" /></svg>
         </button>
       </div>
-      <div class="intro">
-        <h1>Gautham Shajan</h1>
-        <p class="lead">Full-stack engineer in Bengaluru. I work on the parts of software you only notice when they break.</p>
-        <p class="actions">
-          <a class="button" href="mailto:gauthamshajan@gmail.com">Email me</a>
-          <a class="button quiet" href="#projects">See my work</a>
-        </p>
-      </div>
-      <div class="stage" role="img" aria-label="A glossy ribbon that starts red, turns teal and traces the letters g and s">
-        <canvas></canvas>
-        <noscript><img src="/ribbon.webp" alt="" /></noscript>
-      </div>
     </header>
 
     <main id="content">
+      <div class="hero">
+        <div class="intro">
+          <h1>Gautham Shajan</h1>
+          <p class="lead">Full-stack engineer in Bengaluru. I work on the parts of software you only notice when they break.</p>
+          <p class="actions">
+            <a class="button" href="mailto:gauthamshajan@gmail.com">Email me</a>
+            <a class="button quiet" href="#projects">See my work</a>
+          </p>
+        </div>
+        <div class="stage" role="img" aria-label="A glossy ribbon that starts red, turns teal and traces the letters g and s">
+          <canvas></canvas>
+          <noscript><img src="/ribbon.webp" alt="" /></noscript>
+        </div>
+      </div>
+
       <section class="strip" aria-label="Technologies I have used">
         <!-- Logos: Simple Icons (CC0) -->
         <ul>

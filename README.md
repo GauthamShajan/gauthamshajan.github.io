@@ -21,7 +21,7 @@ The header has two switches, for light mode and for color blocks (`src/look.ts`)
 To change it:
 
 1. Put the new `.glb` in `scene/models/` in place of the old one.
-2. Run `npm run poster`. It rebuilds the scene and retakes the still picture and the link preview image. It needs Chrome; set `CHROME_PATH` if it is not found.
+2. Run `npm run poster`. It rebuilds the scene and retakes the still picture, the small logo in the header and the link preview image. It needs Chrome; set `CHROME_PATH` if it is not found.
 
 You can add more `.glb` files to the same folder, up to 32 objects in total. Plain and vertex colours carry over. Image textures and Spline's layered materials do not.
 

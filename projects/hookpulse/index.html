@@ -50,6 +50,7 @@
     </script>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/look.ts"></script>
+    <script type="module" src="/src/up.ts"></script>
     <script type="module" src="/src/hookpulse.ts"></script>
   </head>
   <body>
@@ -57,7 +58,7 @@
 
     <header class="top">
       <nav aria-label="Main">
-        <a class="home" href="../../">Gautham Shajan</a>
+        <a class="home" href="../../"><img src="/logo.webp" width="139" height="136" alt="" /><span>Gautham Shajan</span></a>
         <a href="../../#experience">Experience</a>
         <a href="../../#projects">Projects</a>
         <a href="../../skills/">Skills</a>
@@ -277,7 +278,7 @@
         <h2>Known limits</h2>
         <div class="body">
           <ul class="dots">
-            <li>Saved webhooks aren’t encrypted, so use test data. There’s no delete button yet either.</li>
+            <li>Saved webhooks aren’t encrypted, so use test data. <strong>Delete all</strong> erases every saved webhook and replay.</li>
             <li>The log shows up to 5,000 events at a time. Search covers all 50,000 that are kept.</li>
             <li>Bodies over 512 KB are cut, and can’t be replayed.</li>
             <li>Bodies are stored as text, so binary payloads aren’t kept exactly.</li>

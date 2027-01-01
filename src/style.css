@@ -24,6 +24,7 @@
   --lilac: #c9a6d8;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --space: clamp(4.5rem, 10vw, 9rem);
+  --bar: 4rem;
 }
 
 /* Dark is the normal look. Panels inside a color block are always dark. */
@@ -74,7 +75,7 @@
 [data-blocks] .band :is(.delivery, .cited) { background: var(--black); color: var(--white); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--page);
@@ -95,7 +96,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 [hidden] { display: none !important; }
 
-.skip { position: absolute; left: -99rem; z-index: 2; padding: 0.75rem 1rem; background: var(--text); color: var(--page); }
+.skip { position: fixed; left: -99rem; z-index: 3; padding: 0.75rem 1rem; background: var(--text); color: var(--page); }
 .skip:focus { left: 1rem; top: 1rem; }
 
 .button {
@@ -117,9 +118,33 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .lead { font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.4; text-wrap: pretty; }
 
+/* The header stays at the top of every page. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+/* The line under it only shows once the page has moved. */
+@supports (animation-timeline: scroll()) {
+  .top { animation: edge linear both; animation-timeline: scroll(root); animation-range: 0 3rem; }
+}
+@keyframes edge { from { border-color: transparent; } }
+nav { flex: 1; display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.25rem); font-weight: 500; }
+nav a { padding: 0.6rem 0; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.home { margin-right: auto; font-weight: 700; }
+.home img { display: none; width: auto; height: 2.1rem; }
+
 /* The dark or light and color block switches */
-.hero, .top { position: relative; }
-.look { position: absolute; top: 1rem; right: calc(var(--gutter) - 0.6rem); z-index: 1; display: flex; }
+.look { display: flex; margin-right: -0.6rem; }
 .look button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .look button:hover { background: var(--raised); }
 .look svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -127,23 +152,38 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .look .moon, [data-theme='light'] .look .sun { display: none; }
 [data-theme='light'] .look .moon { display: block; }
 
+/* Back to top */
+.up {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 2px solid var(--page);
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--page);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+.up.is-shown { visibility: visible; opacity: 1; }
+.up svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.up:focus-visible { outline-color: var(--text); }
+
 /* Hero */
 .hero {
   display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.05fr);
-  min-height: min(100svh, 62rem);
+  grid-template: 1fr / minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: min(100svh - var(--bar), 58rem);
   padding: 0 var(--gutter);
   overflow: hidden;
 }
-nav {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: clamp(1rem, 3vw, 2.25rem);
-  padding: 1rem 0;
-  font-weight: 500;
-}
-nav a { padding: 0.6rem 0; text-decoration: none; }
-nav a:hover { text-decoration: underline; }
 .intro { align-self: center; max-width: 36rem; padding: 2rem 0 5rem; position: relative; z-index: 1; pointer-events: none; }
 .intro a { pointer-events: auto; }
 h1 { font-size: clamp(3.4rem, 8.3vw, 8.5rem); line-height: 0.86; font-stretch: 105%; }
@@ -264,10 +304,6 @@ dd { font-size: 1.2rem; line-height: 1.5; max-width: 32rem; }
 .address { margin: 2.5rem 0 2rem; font-size: clamp(1.15rem, 3vw, 2rem); font-weight: 600; overflow-wrap: anywhere; }
 
 /* Project pages */
-.top { padding: 0 var(--gutter); }
-.top .home { margin-right: auto; font-weight: 700; }
-.top nav { padding-right: 6.25rem; }
-nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
 .top + main > section:first-child { padding-top: clamp(2.5rem, 6vw, 5rem); }
 .opening { display: grid; gap: 0.75rem; }
 .opening h1 { margin-bottom: 0.75rem; }
@@ -316,6 +352,17 @@ nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px;
 [data-blocks] .contact { border-top: 0; }
 [data-blocks] .cards li { border-color: transparent; }
 
+/* A screenshot opened on top of the page */
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--text); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.viewer .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--gutter); border-bottom: 1px solid var(--line); }
+.viewer .bar p { font-weight: 700; }
+.viewer .button { min-height: 2.75rem; }
+.picture { display: grid; overflow: auto; }
+/* Shown whole where there is room. On a phone it stays big enough to read, and scrolls. */
+.picture img { width: 100%; min-width: 44rem; height: 100%; margin: auto; object-fit: contain; }
+html:has(.viewer[open]) { overflow: hidden; }
+
 code { font: 0.92em/1.5 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; }
 pre { margin: 0; padding: 1.25rem; border-radius: 0.75rem; background: var(--panel); overflow-x: auto; }
 
@@ -354,21 +401,27 @@ tbody th { font-weight: 400; }
 }
 
 @media (max-width: 55.99rem) {
-  .hero { grid-template: auto minmax(17rem, 44svh) auto / minmax(0, 1fr); min-height: 0; }
-  .stage { grid-row: 2; margin: 0 calc(var(--gutter) * -0.5); }
-  .intro { grid-row: 3; padding: 1.5rem 0 4rem; }
+  .hero { grid-template: minmax(17rem, 44svh) auto / minmax(0, 1fr); min-height: 0; }
+  .stage { grid-row: 1; margin: 0 calc(var(--gutter) * -0.5); }
+  .intro { grid-row: 2; padding: 1.5rem 0 4rem; }
   .intro .lead { margin: 1.25rem 0 1.5rem; }
 }
 
-@media (max-width: 26rem) {
-  nav { flex-wrap: wrap; gap: 0 0.5rem; font-size: 0.875rem; }
-  .hero nav { padding-right: 3.75rem; }
-  .top nav { column-gap: 1.25rem; padding-right: 0; font-size: 0.9375rem; }
-  .look button { width: 2.25rem; }
-  .top .home { flex-basis: 100%; padding-bottom: 0; }
+/* Small screens: the 3D logo in place of the name, and everything on one row. */
+@media (max-width: 47.99rem) {
+  :root { --bar: 3.5rem; }
+  .home { display: flex; align-items: center; min-height: 2.75rem; }
+  .home img { display: block; height: 1.95rem; }
+  .home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top { gap: clamp(0.25rem, 1.2vw, 1rem); padding: 0 1rem; }
+  nav { gap: clamp(0.35rem, 2.2vw, 1.5rem); font-size: clamp(0.75rem, 3.55vw, 1rem); }
+  .look button { width: 2rem; }
+  .look { margin-right: -0.35rem; }
 }
+/* The narrowest phones: contact is still at the foot of every page. */
+@media (max-width: 21.5rem) { nav a[href='#contact'] { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .online::before { transition: none; }
+  .online::before, .up { transition: none; }
 }
