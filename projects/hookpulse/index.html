@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HookPulse: an offline webhook inspector and replay tool</title>
-    <meta name="description" content="HookPulse is a desktop app that captures, inspects and replays webhooks on your own machine. How it works, what I measured and where it falls short." />
+    <meta name="description" content="HookPulse is a desktop app that captures, inspects and replays webhooks on your own machine. A case study: how it works, what I measured, what went wrong and how the design changed." />
     <meta name="author" content="Gautham Shajan" />
     <meta name="theme-color" content="#000000" />
     <link rel="canonical" href="https://gauthamshajan.github.io/projects/hookpulse/" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="HookPulse: an offline webhook inspector and replay tool" />
-    <meta property="og:description" content="Capture, inspect and replay webhooks on your own machine. How it works and what I measured." />
+    <meta property="og:description" content="Capture, inspect and replay webhooks on your own machine. How it works, what went wrong and how the design changed." />
     <meta property="og:url" content="https://gauthamshajan.github.io/projects/hookpulse/" />
     <meta property="og:image" content="https://gauthamshajan.github.io/share.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -26,6 +26,7 @@
             "codeRepository": "https://github.com/GauthamShajan/hook-pulse",
             "programmingLanguage": "TypeScript",
             "runtimePlatform": "Electron",
+            "license": "https://github.com/GauthamShajan/hook-pulse/blob/HEAD/LICENSE",
             "author": { "@type": "Person", "name": "Gautham Shajan", "url": "https://gauthamshajan.github.io/" }
           },
           {
@@ -41,7 +42,14 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/src/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('blocks') === 'on') document.documentElement.dataset.blocks = 'on';
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/look.ts"></script>
     <script type="module" src="/src/hookpulse.ts"></script>
   </head>
   <body>
@@ -50,14 +58,24 @@
     <header class="top">
       <nav aria-label="Main">
         <a class="home" href="../../">Gautham Shajan</a>
-        <a href="./" aria-current="page">HookPulse</a>
-        <a href="../citeback/">Citeback</a>
+        <a href="../../#experience">Experience</a>
+        <a href="../../#projects">Projects</a>
+        <a href="../../skills/">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
+      <div class="look" hidden>
+        <button class="theme" type="button" aria-label="Light mode" title="Light mode" aria-pressed="false">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" /></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z" /></svg>
+        </button>
+        <button class="blocks" type="button" aria-label="Color blocks" title="Color blocks" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--teal)" d="M2 2h9.5v9.5H2z" /><path fill="var(--peach)" d="M12.5 2H22v9.5h-9.5z" /><path fill="var(--lilac)" d="M2 12.5h9.5V22H2z" /><path fill="var(--pink)" d="M12.5 12.5H22V22h-9.5z" /></svg>
+        </button>
+      </div>
     </header>
 
     <main id="content">
-      <section class="project title">
+      <section class="project title band teal">
         <div class="pitch">
           <h1>HookPulse</h1>
           <p class="lead">A desktop app that captures, inspects and replays webhooks on your own machine, even one with no internet access.</p>
@@ -76,6 +94,22 @@
           <ul class="events"></ul>
           <p class="status" role="status"></p>
           <p class="note">A sped-up simulation that runs in this page. Nothing is sent.</p>
+        </div>
+      </section>
+
+      <section class="notes problem">
+        <h2>The problem</h2>
+        <div class="body">
+          <p>You’re adding payments to an app. When someone pays, the payment service sends your code a small automatic message that says so. That’s a webhook.</p>
+          <p>Your code has a bug, so the message isn’t handled. You fix it, and now you need the same message again to check the fix. That can mean making another test payment every time you change something.</p>
+          <p>HookPulse catches the webhook and saves it. You can read exactly what was sent, edit it, and send it to your code as often as you like. Payments are one example. It works with any service that sends webhooks.</p>
+          <figure class="film">
+            <video controls playsinline preload="none" width="720" height="900" poster="/hookpulse-poster.webp" aria-label="HookPulse demo video">
+              <source src="/hookpulse.mp4" type="video/mp4" />
+              <track kind="captions" src="/hookpulse.vtt" srclang="en" label="English" />
+            </video>
+            <figcaption>See it in 29 seconds. Real app footage, partly sped up. The payment cards and the 200 dots are illustrations. Voice: ElevenLabs.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -124,7 +158,7 @@
         </div>
       </section>
 
-      <section class="notes numbers">
+      <section class="notes numbers band peach">
         <h2>What I measured</h2>
         <div class="body">
           <p>I sent 6,000 webhooks a minute from a Docker container for one minute, five times over. The laptop has a Core i5-10300H and a 144 Hz display.</p>
@@ -142,6 +176,100 @@
           </table>
           <p>The missing webhook timed out and never got an answer. I didn’t find the cause, though later tests point to the network layer rather than the app. Every webhook that HookPulse answered was stored.</p>
           <p>In a separate test, I sent 200 replays to an endpoint that was down for five seconds. All 200 were delivered exactly once, about eight seconds after it recovered. A second run gave the same result.</p>
+          <p>These runs used the first version of the screen. After the redesign, one more run stored all 6,000 webhooks.</p>
+        </div>
+      </section>
+
+      <section class="notes">
+        <h2>What went wrong</h2>
+        <div class="body">
+          <div>
+            <h3>The installed app didn’t start</h3>
+            <p>HookPulse worked on my machine and passed its tests, but the packaged Windows app never finished opening. The files that set up its database weren’t in the package. I added them, then ran the same end-to-end tests against the packaged app, not just the development build.</p>
+          </div>
+          <div>
+            <h3>Any website could listen in</h3>
+            <p>The event log gets its updates over a local WebSocket. Listening only on your own computer sounds safe, but a browser lets any page connect to a local WebSocket. In the first version, a website open on the same machine could have read the list of captured webhooks. HookPulse now checks where each connection comes from and refuses the rest.</p>
+          </div>
+          <div>
+            <h3>I explained the wrong thing</h3>
+            <p>My first demo video opened with 200 webhooks failing at once. It showed off the retry logic, but not why you would want the app. I remade it around one test payment and one bug.</p>
+          </div>
+          <div>
+            <h3>I was wrong about ngrok</h3>
+            <p>My README said ngrok only keeps traffic in memory. Its online dashboard can store and replay full requests, so I corrected the comparison.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="redesign band lilac">
+        <h2>Redesigning the screen</h2>
+        <p class="lead">The first screens showed how HookPulse was built. The new one shows what you can do with it.</p>
+        <ol class="screens">
+          <li>
+            <a href="/hookpulse/ui-1-first.webp"><img src="/hookpulse/ui-1-first.webp" width="1105" height="791" loading="lazy" alt="First version: a narrow dark list of requests under a bar that reads Worker: RUNNING, WS: OPEN." /></a>
+            <h3>18 December: a live log</h3>
+            <p>It showed webhooks as they arrived, but the top bar reported on the app’s own parts. The status column said 200 on every row, because HookPulse always answers 200.</p>
+          </li>
+          <li>
+            <a href="/hookpulse/ui-2-replay.webp"><img src="/hookpulse/ui-2-replay.webp" width="1500" height="738" loading="lazy" alt="Second version: the same list with a details panel, where the replay form sits below the headers and body. Buttons and scrollbars are plain white." /></a>
+            <h3>29 December: replay works</h3>
+            <p>Sending a webhook again is the point of the app, yet the form sat below the headers and the body. The white buttons and scrollbars were the browser’s defaults.</p>
+          </li>
+          <li>
+            <a href="/hookpulse/ui-3-redesign.webp"><img src="/hookpulse/ui-3-redesign.webp" width="1500" height="900" loading="lazy" alt="Redesign: the address to send webhooks to is at the top, with search and a method filter above the list. The Replay button is at the top of the open request." /></a>
+            <h3>31 December: the redesign</h3>
+            <p>The address to send webhooks to comes first, and Replay sits at the top of every request.</p>
+          </li>
+        </ol>
+        <table>
+          <thead>
+            <tr><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>An empty log said it was waiting</td><td>It guides you to your first request</td></tr>
+            <tr><td>You scrolled to find a request</td><td>You search all stored requests, or filter by method</td></tr>
+            <tr><td>A status column that always said 200</td><td>The time each request arrived</td></tr>
+            <tr><td>Replaying meant scrolling down to a form</td><td>One button at the top, with editing optional</td></tr>
+            <tr><td>Text couldn’t be selected</td><td>You can select and copy it</td></tr>
+            <tr><td>Dark only</td><td>Light and dark</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="logo">
+        <h2>Drawing the logo</h2>
+        <p class="lead">HookPulse used the starter icon from its Electron template until January. Its own logo began as a pen drawing: a cursive h, with a bit of p in it, that runs out into a pulse.</p>
+        <div class="pair">
+          <figure>
+            <img src="/hookpulse/logo-sketch.webp" width="1100" height="1100" loading="lazy" alt="A pen sketch on lined paper: one line that forms a cursive h and ends as a pulse, inside a circle" />
+            <figcaption>The drawing</figcaption>
+          </figure>
+          <figure>
+            <img src="/hookpulse/logo-final.svg" width="512" height="512" loading="lazy" alt="The final logo: the same pen line, traced in blue to green on a white tile" />
+            <figcaption>The app icon</figcaption>
+          </figure>
+        </div>
+        <div class="variants">
+          <h3>Six versions of one drawing</h3>
+          <p>I redrew it with cleaner lines first. Each one was tidy, but it lost the character of the sketch. So I traced the pen line itself, left out the circle, and chose the colours from the demo video.</p>
+          <ol class="marks">
+            <li><img src="/hookpulse/logo-sharp.svg" width="512" height="512" loading="lazy" alt="An h with a straight, pointed first stroke" /><p>Sharp first stroke</p></li>
+            <li><img src="/hookpulse/logo-curved.svg" width="512" height="512" loading="lazy" alt="An h with a curved first stroke and a flat end" /><p>Curved, mostly h</p></li>
+            <li><img src="/hookpulse/logo-h-and-p.svg" width="512" height="512" loading="lazy" alt="An h with a long stem like a p, and a small dip at the end" /><p>Longer stem, h and p</p></li>
+            <li><img src="/hookpulse/logo-circle.svg" width="512" height="512" loading="lazy" alt="The sketch redrawn with even lines inside a neat circle" /><p>Redrawn in a neat circle</p></li>
+            <li><img src="/hookpulse/logo-exact-circle.svg" width="512" height="512" loading="lazy" alt="The pen line and its uneven circle, traced exactly" /><p>Traced, with the circle</p></li>
+            <li><img src="/hookpulse/logo-pen-blue.svg" width="512" height="512" loading="lazy" alt="The traced pen line in dark blue on a white tile" /><p>Traced, in pen blue</p></li>
+          </ol>
+          <p>In small sizes the line gets thicker, so the icon stays readable in the taskbar.</p>
+        </div>
+        <div class="variants">
+          <h3>Ideas before the drawing</h3>
+          <ul class="marks">
+            <li><img src="/hookpulse/logo-pulse.svg" width="512" height="512" loading="lazy" alt="A plain pulse line that fades from blue to green" /><p>The runner-up: a plain pulse. It’s still a good alternative.</p></li>
+            <li><img src="/hookpulse/logo-h.svg" width="512" height="512" loading="lazy" alt="A capital H whose crossbar is a pulse line" /><p>An H with a pulse for its crossbar</p></li>
+            <li><img src="/hookpulse/logo-loop.svg" width="512" height="512" loading="lazy" alt="A circular replay arrow around a small pulse line" /><p>A replay arrow around a pulse</p></li>
+          </ul>
         </div>
       </section>
 
@@ -149,7 +277,8 @@
         <h2>Known limits</h2>
         <div class="body">
           <ul class="dots">
-            <li>The log shows the newest 5,000 events. SQLite keeps 50,000, but you can’t scroll to the older ones yet.</li>
+            <li>Saved webhooks aren’t encrypted, so use test data. There’s no delete button yet either.</li>
+            <li>The log shows up to 5,000 events at a time. Search covers all 50,000 that are kept.</li>
             <li>Bodies over 512 KB are cut, and can’t be replayed.</li>
             <li>Bodies are stored as text, so binary payloads aren’t kept exactly.</li>
             <li>Four replays can be in flight at once, so they may arrive in a different order.</li>
@@ -170,13 +299,13 @@ npm run dev</code></pre>
       </section>
     </main>
 
-    <footer id="contact" class="contact">
+    <footer id="contact" class="contact band pink">
       <h2>Have a system that can’t afford to stop?</h2>
       <p class="address"><a href="mailto:gauthamshajan@gmail.com">gauthamshajan@gmail.com</a></p>
       <p class="actions">
-        <a class="button" href="../citeback/">Next project: Citeback</a>
-        <a class="button quiet" href="../../">All my work</a>
+        <a class="button" href="../citeback/">Next: Citeback</a>
         <a class="button quiet" href="https://www.linkedin.com/in/gauthamshajan">LinkedIn</a>
+        <a class="button quiet" href="https://github.com/GauthamShajan">GitHub</a>
       </p>
     </footer>
   </body>

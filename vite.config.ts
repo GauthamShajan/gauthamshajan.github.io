@@ -7,7 +7,12 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: ['index.html', 'projects/hookpulse/index.html', 'projects/citeback/index.html'],
+      input: [
+        'index.html',
+        'projects/hookpulse/index.html',
+        'projects/citeback/index.html',
+        'skills/index.html',
+      ],
     },
   },
 });

@@ -10,7 +10,9 @@ npm run dev      # http://localhost:5173
 npm run build    # writes dist/
 ```
 
-Needs Node 22.18 or newer. The home page text is in `index.html`, and each project has its own page in `projects/`. A new page also needs a line in `vite.config.ts` and `public/sitemap.xml`.
+Needs Node 22.18 or newer. The home page text is in `index.html`, the skills are in `skills/`, and each project has its own page in `projects/`. The resume is `public/Gautham_Shajan_Resume.pdf`. A new page also needs a line in `vite.config.ts` and `public/sitemap.xml`.
+
+The header has two switches, for light mode and for color blocks (`src/look.ts`). To give a section a color block, add `band` and one of `teal`, `peach`, `lilac` or `pink` to its class.
 
 ## Changing the 3D scene
 

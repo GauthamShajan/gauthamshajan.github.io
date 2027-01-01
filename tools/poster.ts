@@ -15,7 +15,7 @@ await page.goto(url, { waitUntil: 'networkidle' });
 await page.waitForTimeout(500);
 await page.screenshot({ path: 'public/share.png' });
 
-await page.addStyleTag({ content: 'body * { visibility: hidden; } .stage canvas { visibility: visible; } .stage { position: fixed !important; inset: 0 auto auto 0; width: 900px; height: 900px; margin: 0 !important; }' });
+await page.addStyleTag({ content: 'body { background: none; } body * { visibility: hidden; } .stage canvas { visibility: visible; } .stage { position: fixed !important; inset: 0 auto auto 0; width: 900px; height: 900px; margin: 0 !important; }' });
 await page.setViewportSize({ width: 900, height: 900 });
 await page.waitForTimeout(500);
 const shot = await page.locator('.stage canvas').screenshot({ omitBackground: true });
