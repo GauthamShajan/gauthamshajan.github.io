@@ -1,22 +1,28 @@
 WEBVTT
 
-00:00:00.150 --> 00:00:03.400
-What happens when 200 webhooks fail at once?
+00:00:00.130 --> 00:00:03.200
+How many test payments does it take to fix one bug?
 
-00:00:03.900 --> 00:00:06.570
-HookPulse catches webhooks on your own machine,
+00:00:03.400 --> 00:00:06.450
+Three? Five? Ten?
 
-00:00:07.150 --> 00:00:08.990
-and lets you look inside any of them.
+00:00:06.730 --> 00:00:08.500
+With HookPulse, just one.
 
-00:00:09.700 --> 00:00:13.370
-If the endpoint is down, it waits longer before each retry.
+00:00:08.810 --> 00:00:11.900
+It catches the payment webhook, and saves it on your computer.
 
-00:00:13.900 --> 00:00:16.280
-Once it's back, the webhook is delivered.
+00:00:12.120 --> 00:00:14.150
+Look inside. Change it if you like.
 
-00:00:16.500 --> 00:00:20.570
-The random part spreads them out. Here, all 200 arrived.
+00:00:14.300 --> 00:00:18.400
+Then send it to your code again. And again. No new payment!
 
-00:00:21.250 --> 00:00:22.030
+00:00:18.600 --> 00:00:21.500
+Code not running? It waits, and keeps trying.
+
+00:00:21.680 --> 00:00:26.000
+Server down, two hundred waiting. Every single one arrived.
+
+00:00:26.260 --> 00:00:27.100
 HookPulse!
